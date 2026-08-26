@@ -40,7 +40,7 @@ export default function ServingsField({
         aria-label={`Retirer une dose ${label}`}
         onClick={() => step(-1)}
         disabled={value === 0}
-        className="holy-btn holy-display h-9 w-9 shrink-0 bg-white"
+        className="holy-btn holy-display flex h-9 w-9 shrink-0 items-center justify-center bg-white p-0 text-2xl leading-none"
       >
         −
       </button>
@@ -73,7 +73,7 @@ export default function ServingsField({
         type="button"
         aria-label={`Ajouter une dose ${label}`}
         onClick={() => step(1)}
-        className="holy-btn holy-display h-9 w-9 shrink-0 bg-white"
+        className="holy-btn holy-display flex h-9 w-9 shrink-0 items-center justify-center bg-white p-0 text-2xl leading-none"
       >
         +
       </button>
