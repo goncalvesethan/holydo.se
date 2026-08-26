@@ -75,17 +75,6 @@ body {
   box-shadow: 6px 6px 0 var(--holy-black);
 }
 
-/* Carte d'alerte : même construction que .holy-card, en gris neutre.
-   Une utilitaire `border-holy-grey` ne suffirait pas, .holy-card est hors layer
-   et l'emporte donc sur les utilitaires Tailwind. */
-.holy-alert {
-  border: 3px solid var(--holy-grey);
-  border-radius: 1.25rem;
-  box-shadow: 6px 6px 0 var(--holy-grey);
-  background: #fff;
-  color: var(--holy-grey);
-}
-
 .holy-btn {
   border: 3px solid var(--holy-black);
   border-radius: 999px;

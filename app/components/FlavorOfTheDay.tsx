@@ -187,13 +187,13 @@ export default function FlavorOfTheDay() {
         {stockEmpty ? (
           <div
             role="status"
-            className="holy-alert flex w-full max-w-md flex-col items-center gap-3 px-6 py-6 text-center"
+            className="flex flex-col items-center gap-3 text-center text-holy-grey"
           >
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
               focusable="false"
-              className="h-8 w-8 shrink-0"
+              className="h-9 w-9 shrink-0"
               fill="none"
               stroke="currentColor"
               strokeWidth={2.5}
@@ -202,14 +202,14 @@ export default function FlavorOfTheDay() {
               <circle cx="12" cy="12" r="9" />
               <path d="M12 7v6M12 16.5v.01" />
             </svg>
-            <p className="holy-display holy-slant text-2xl leading-none">
+            <p className="holy-display holy-slant text-3xl leading-none sm:text-4xl">
               {t.emptyStockTitle}
             </p>
             <p className="max-w-sm text-sm">{t.emptyStock}</p>
             <button
               type="button"
               onClick={() => updateFlavors(DEFAULT_FLAVORS)}
-              className="holy-btn holy-display mt-1 bg-white px-5 py-2.5 text-sm text-holy-black"
+              className="holy-btn holy-display mt-2 bg-white px-5 py-2.5 text-sm text-holy-black"
             >
               {t.reloadStarter}
             </button>
