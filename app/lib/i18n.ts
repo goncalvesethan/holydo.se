@@ -31,6 +31,7 @@ export type Messages = {
   draw: string;
   drawAgain: string;
   drank: string;
+  emptyStockTitle: string;
   emptyStock: string;
   reloadStarter: string;
   myStock: string;
@@ -80,8 +81,9 @@ const en: Messages = {
   draw: "Draw",
   drawAgain: "Draw again",
   drank: "Drank it −1",
+  emptyStockTitle: "Nothing left to drink",
   emptyStock:
-    "Stock empty. Add servings from “My stock”, or reload the starter stock.",
+    "No serving left in your stock. Add flavours from “My stock”, or reload the starter stock.",
   reloadStarter: "Reload the starter stock",
   myStock: "My stock",
   footer:
@@ -133,8 +135,9 @@ const fr: Messages = {
   draw: "Tirer au sort",
   drawAgain: "Retirer au sort",
   drank: "Je l'ai bu −1",
+  emptyStockTitle: "Plus rien à boire",
   emptyStock:
-    "Stock vide. Ajoute des doses depuis « Mes stocks », ou recharge le stock de départ.",
+    "Aucune dose restante dans ton stock. Ajoute des parfums depuis « Mes stocks », ou recharge le stock de départ.",
   reloadStarter: "Recharger le stock de départ",
   myStock: "Mon stock",
   footer:

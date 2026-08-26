@@ -177,45 +177,64 @@ export default function FlavorOfTheDay() {
         </div>
 
         {hydrated && available.length === 0 ? (
-          <div className="flex flex-col items-center gap-3">
-            <p className="holy-display max-w-sm text-center text-sm text-holy-grey">
-              {t.emptyStock}
+          <div
+            role="status"
+            className="holy-alert flex w-full max-w-md flex-col items-center gap-3 px-6 py-6 text-center"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              className="h-8 w-8 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v6M12 16.5v.01" />
+            </svg>
+            <p className="holy-display holy-slant text-2xl leading-none">
+              {t.emptyStockTitle}
             </p>
+            <p className="max-w-sm text-sm">{t.emptyStock}</p>
             <button
               type="button"
               onClick={() => updateFlavors(DEFAULT_FLAVORS)}
-              className="holy-btn holy-display bg-white px-5 py-2.5 text-sm"
+              className="holy-btn holy-display mt-1 bg-white px-5 py-2.5 text-sm text-holy-black"
             >
               {t.reloadStarter}
             </button>
           </div>
         ) : null}
 
-        <div className="w-full">
-          <h2 className="holy-display holy-slant mb-4 text-2xl">{t.myStock}</h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {flavors.map((flavor) => (
-              <li
-                key={flavor.id}
-                className={`holy-card flex flex-col justify-between gap-2 p-3 ${
-                  flavor.servings === 0 ? "opacity-45" : ""
-                } ${flavor.id === pickedId ? "ring-4 ring-holy-black/20" : ""}`}
-                style={{ background: ACCENTS[flavor.accent] }}
-              >
-                <span className="holy-display text-sm leading-tight sm:text-base">
-                  {flavor.name}
-                </span>
-                <span className="flex items-center justify-between text-xs">
-                  <span className="opacity-70">{flavor.range}</span>
-                  <span className="holy-display flex items-center gap-0.5 rounded-full border-2 border-holy-black bg-white px-2 py-0.5">
-                    <span className="text-xl leading-none">×</span>
-                    {flavor.servings}
+        {flavors.length > 0 ? (
+          <div className="w-full">
+            <h2 className="holy-display holy-slant mb-4 text-2xl">{t.myStock}</h2>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {flavors.map((flavor) => (
+                <li
+                  key={flavor.id}
+                  className={`holy-card flex flex-col justify-between gap-2 p-3 ${
+                    flavor.servings === 0 ? "opacity-45" : ""
+                  } ${flavor.id === pickedId ? "ring-4 ring-holy-black/20" : ""}`}
+                  style={{ background: ACCENTS[flavor.accent] }}
+                >
+                  <span className="holy-display text-sm leading-tight sm:text-base">
+                    {flavor.name}
                   </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+                  <span className="flex items-center justify-between text-xs">
+                    <span className="opacity-70">{flavor.range}</span>
+                    <span className="holy-display flex items-center gap-0.5 rounded-full border-2 border-holy-black bg-white px-2 py-0.5">
+                      <span className="text-xl leading-none">×</span>
+                      {flavor.servings}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
 
       <footer className="px-5 py-6 text-center text-xs text-holy-grey sm:px-8">
