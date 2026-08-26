@@ -192,9 +192,12 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                 type="button"
                 onClick={startAdd}
                 disabled={addable.length === 0}
-                className="holy-btn holy-display bg-holy-yellow px-5 py-2.5"
+                className="holy-btn holy-display flex items-center gap-2 bg-holy-yellow px-5 py-2.5"
               >
-                + Ajouter un parfum
+                <span className="block -translate-y-[2px] text-2xl leading-none">
+                  +
+                </span>
+                Ajouter un parfum
               </button>
               {flavors.length === 0 ? (
                 <button
