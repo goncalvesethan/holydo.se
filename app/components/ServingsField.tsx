@@ -42,7 +42,8 @@ export default function ServingsField({
         disabled={value === 0}
         className="holy-btn holy-display flex h-9 w-9 shrink-0 items-center justify-center bg-white p-0 text-2xl leading-none"
       >
-        −
+        {/* Anton pose ses signes sous le centre de la boîte de ligne : on remonte. */}
+        <span className="block -translate-y-[2px]">−</span>
       </button>
 
       <input
@@ -75,7 +76,7 @@ export default function ServingsField({
         onClick={() => step(1)}
         className="holy-btn holy-display flex h-9 w-9 shrink-0 items-center justify-center bg-white p-0 text-2xl leading-none"
       >
-        +
+        <span className="block -translate-y-[2px]">+</span>
       </button>
     </div>
   );
