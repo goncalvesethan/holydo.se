@@ -86,6 +86,16 @@ Les fontes du site (ObviouslyNarrow pour les titres, PP Agrandir pour le texte) 
 licence commerciale : le projet utilise **Anton** et **Epilogue**, self-hostées par `next/font`,
 comme équivalents libres.
 
+## Partage
+
+Les balises Open Graph et Twitter sont déclarées dans `app/layout.tsx`. L'image de partage
+(1200×630) est générée au build par `next/og` depuis `app/lib/og-card.tsx`, partagée entre
+`app/opengraph-image.tsx` et `app/twitter-image.tsx`.
+
+Les URL absolues dérivent de `metadataBase`, qui vaut `NEXT_PUBLIC_SITE_URL` ou, à défaut,
+`https://holydose.goncalvesethan.fr`. Cette variable est inlinée au build : la changer suppose
+de reconstruire l'image Docker.
+
 ## Déploiement
 
 Le site tourne en conteneur derrière un tunnel Cloudflare, sur

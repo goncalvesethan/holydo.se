@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, Epilogue } from "next/font/google";
 import "./globals.css";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "./lib/site";
 
 const anton = Anton({
   variable: "--font-anton",
@@ -14,9 +15,27 @@ const epilogue = Epilogue({
 });
 
 export const metadata: Metadata = {
-  title: "HolyDose — Flavour of the day",
-  description: "Draw your HOLY flavour of the day from your own stock.",
-  applicationName: "HolyDose",
+  // Base des URL absolues : sans elle, les champs relatifs font échouer le build.
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    locale: "en_US",
+    alternateLocale: "fr_FR",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
