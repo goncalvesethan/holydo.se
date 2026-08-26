@@ -41,6 +41,22 @@ body {
   font-family: var(--font-epilogue), Arial, Helvetica, sans-serif;
 }
 
+/* Champs de saisie. `font: inherit` (preflight Tailwind) ne suffit pas : WebKit
+   impose sa police système sur input[type=search] tant que `appearance` n'est
+   pas neutralisé. On repose donc la famille explicitement. */
+.holy-field {
+  font-family: var(--font-anton), Impact, sans-serif;
+  letter-spacing: 0.02em;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.holy-field::placeholder {
+  font-family: var(--font-anton), Impact, sans-serif;
+  color: var(--holy-grey);
+  opacity: 1;
+}
+
 /* HOLY wordmark is a heavy italic condensed face: fake the slant on Anton. */
 .holy-display {
   font-family: var(--font-anton), Impact, sans-serif;

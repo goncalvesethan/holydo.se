@@ -80,7 +80,7 @@ export default function CatalogPicker({ options, value, onSelect }: Props) {
         placeholder="Rechercher un parfum…"
         aria-label="Rechercher un parfum"
         aria-controls="catalog-options"
-        className="rounded-xl border-[3px] border-holy-black bg-white px-3 py-2 text-base outline-none focus:bg-holy-yellow/25 [&::-webkit-search-cancel-button]:appearance-none"
+        className="holy-field rounded-xl border-[3px] border-holy-black bg-white px-3 py-2 text-base outline-none focus:bg-holy-yellow/25 [&::-webkit-search-cancel-button]:appearance-none"
       />
 
       <div className="flex flex-wrap gap-1.5">

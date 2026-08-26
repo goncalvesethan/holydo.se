@@ -67,7 +67,7 @@ export default function ServingsField({
             onEnter();
           }
         }}
-        className="w-16 rounded-xl border-[3px] border-holy-black bg-white px-2 py-1.5 text-center text-base outline-none focus:bg-holy-yellow/25 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="holy-field w-16 rounded-xl border-[3px] border-holy-black bg-white px-2 py-1.5 text-center text-lg outline-none focus:bg-holy-yellow/25 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
 
       <button
