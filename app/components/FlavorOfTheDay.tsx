@@ -9,7 +9,8 @@ import {
   inStock,
   todayKey,
 } from "../lib/flavors";
-import { useDailyPick, useFlavors, useHydrated } from "../lib/store";
+import { useDailyPick, useFlavors, useHydrated, useLocale } from "../lib/store";
+import LanguageToggle from "./LanguageToggle";
 import StockManager from "./StockManager";
 
 const ROLL_MS = 1100;
@@ -17,11 +18,16 @@ const ROLL_TICK_MS = 70;
 
 export default function FlavorOfTheDay() {
   const hydrated = useHydrated();
+  const [locale, t, setLocale] = useLocale();
   const [flavors, updateFlavors] = useFlavors();
   const [pick, setPick] = useDailyPick();
   const [rollingName, setRollingName] = useState<string | null>(null);
   const [managerOpen, setManagerOpen] = useState(false);
   const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   useEffect(() => {
     const running = timers.current;
@@ -92,16 +98,19 @@ export default function FlavorOfTheDay() {
             className="h-11 w-auto"
           />
           <span className="holy-display holy-slant hidden text-xl sm:block">
-            parfum du jour
+            {t.tagline}
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => setManagerOpen(true)}
-          className="holy-btn holy-display bg-white px-5 py-2.5 text-sm sm:text-base"
-        >
-          Mes stocks ({totalServings})
-        </button>
+        <div className="flex items-center gap-3">
+          <LanguageToggle locale={locale} messages={t} onChange={setLocale} />
+          <button
+            type="button"
+            onClick={() => setManagerOpen(true)}
+            className="holy-btn holy-display bg-white px-5 py-2.5 text-sm sm:text-base"
+          >
+            {t.stockButton(totalServings)}
+          </button>
+        </div>
       </header>
 
       <div className="overflow-hidden border-y-[3px] border-holy-black bg-holy-black py-1.5">
@@ -113,7 +122,7 @@ export default function FlavorOfTheDay() {
                   key={i}
                   className="holy-display text-sm text-holy-yellow sm:text-base"
                 >
-                  Softdrink Revolution ★ Zéro sucre ★
+                  {t.marquee}
                 </span>
               ))}
             </span>
@@ -127,11 +136,7 @@ export default function FlavorOfTheDay() {
           style={{ background: heroAccent }}
         >
           <p className="holy-display text-xs tracking-[0.3em] opacity-70 sm:text-sm">
-            {isRolling
-              ? "Tirage en cours…"
-              : picked
-                ? "Ton parfum du jour"
-                : "Aucun tirage aujourd'hui"}
+            {isRolling ? t.drawing : picked ? t.pickOfTheDay : t.noDrawYet}
           </p>
 
           <p
@@ -140,14 +145,12 @@ export default function FlavorOfTheDay() {
               !isRolling && picked ? "holy-pop" : ""
             }`}
           >
-            {rollingName ?? picked?.name ?? "Appuie sur le bouton"}
+            {rollingName ?? picked?.name ?? t.idlePrompt}
           </p>
 
           {picked && !isRolling ? (
             <p className="holy-display mt-4 inline-block rounded-full border-[3px] border-holy-black bg-white px-4 py-1 text-xs sm:text-sm">
-              {picked.range} · {picked.servings} dose
-              {picked.servings > 1 ? "s" : ""} restante
-              {picked.servings > 1 ? "s" : ""}
+              {picked.range} · {t.servingsLeft(picked.servings)}
             </p>
           ) : null}
         </div>
@@ -159,7 +162,7 @@ export default function FlavorOfTheDay() {
             disabled={isRolling || available.length === 0}
             className="holy-btn holy-display bg-holy-yellow px-9 py-4 text-xl sm:text-2xl"
           >
-            {picked && !isRolling ? "Retirer au sort" : "Tirer au sort"}
+            {picked && !isRolling ? t.drawAgain : t.draw}
           </button>
           {picked && !isRolling ? (
             <button
@@ -168,7 +171,7 @@ export default function FlavorOfTheDay() {
               disabled={picked.servings === 0}
               className="holy-btn holy-display bg-white px-6 py-4 text-base sm:text-lg"
             >
-              Je l&apos;ai bu −1
+              {t.drank}
             </button>
           ) : null}
         </div>
@@ -176,21 +179,20 @@ export default function FlavorOfTheDay() {
         {hydrated && available.length === 0 ? (
           <div className="flex flex-col items-center gap-3">
             <p className="holy-display max-w-sm text-center text-sm text-holy-grey">
-              Stock vide. Ajoute des doses depuis « Mes stocks », ou recharge le
-              stock de départ.
+              {t.emptyStock}
             </p>
             <button
               type="button"
               onClick={() => updateFlavors(DEFAULT_FLAVORS)}
               className="holy-btn holy-display bg-white px-5 py-2.5 text-sm"
             >
-              Recharger le stock de départ
+              {t.reloadStarter}
             </button>
           </div>
         ) : null}
 
         <div className="w-full">
-          <h2 className="holy-display holy-slant mb-4 text-2xl">Mon stock</h2>
+          <h2 className="holy-display holy-slant mb-4 text-2xl">{t.myStock}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {flavors.map((flavor) => (
               <li
@@ -217,7 +219,7 @@ export default function FlavorOfTheDay() {
       </section>
 
       <footer className="px-5 py-6 text-center text-xs text-holy-grey sm:px-8">
-        Stocks gardés en local sur cet appareil. Projet perso, non affilié à HOLY.
+        {t.footer}
       </footer>
 
       {managerOpen ? (

@@ -14,14 +14,14 @@ const epilogue = Epilogue({
 });
 
 export const metadata: Metadata = {
-  title: "HOLY — Parfum du jour",
-  description: "Tire au sort le parfum HOLY du jour parmi ton stock.",
+  title: "HOLY — Flavour of the day",
+  description: "Draw your HOLY flavour of the day from your own stock.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="fr"
+      lang="en"
       className={`${anton.variable} ${epilogue.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

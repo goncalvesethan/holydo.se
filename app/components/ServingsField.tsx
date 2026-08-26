@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 
+import { useLocale } from "../lib/store";
+
 type Props = {
   value: number;
   onChange: (servings: number) => void;
-  /** Complément de libellé pour les lecteurs d'écran, ex. « de Kola Koala ». */
+  /** Nom du parfum, pour les libellés lecteurs d'écran. */
   label: string;
   /** Validation clavier depuis le champ, quand le parent a un formulaire. */
   onEnter?: () => void;
@@ -22,6 +24,7 @@ export default function ServingsField({
   label,
   onEnter,
 }: Props) {
+  const [, t] = useLocale();
   const [text, setText] = useState(String(value));
   const [synced, setSynced] = useState(value);
 
@@ -37,7 +40,7 @@ export default function ServingsField({
     <div className="flex items-center gap-2">
       <button
         type="button"
-        aria-label={`Retirer une dose ${label}`}
+        aria-label={t.removeServing(label)}
         onClick={() => step(-1)}
         disabled={value === 0}
         className="holy-btn holy-display flex h-9 w-9 shrink-0 items-center justify-center bg-white p-0 text-2xl leading-none"
@@ -50,7 +53,7 @@ export default function ServingsField({
         type="number"
         min={0}
         inputMode="numeric"
-        aria-label={`Doses ${label}`}
+        aria-label={t.servingsOf(label)}
         value={text}
         onChange={(event) => {
           setText(event.target.value);
@@ -72,7 +75,7 @@ export default function ServingsField({
 
       <button
         type="button"
-        aria-label={`Ajouter une dose ${label}`}
+        aria-label={t.addServing(label)}
         onClick={() => step(1)}
         className="holy-btn holy-display flex h-9 w-9 shrink-0 items-center justify-center bg-white p-0 text-2xl leading-none"
       >

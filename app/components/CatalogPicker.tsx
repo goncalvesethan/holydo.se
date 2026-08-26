@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ACCENTS, RANGES, type CatalogFlavor, type Range } from "../lib/flavors";
+import { useLocale } from "../lib/store";
 
 type Props = {
   options: CatalogFlavor[];
@@ -18,6 +19,7 @@ function normalize(value: string): string {
 }
 
 export default function CatalogPicker({ options, value, onSelect }: Props) {
+  const [, t] = useLocale();
   const [query, setQuery] = useState("");
   const [range, setRange] = useState<Range | "all">("all");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -77,8 +79,8 @@ export default function CatalogPicker({ options, value, onSelect }: Props) {
           setActiveIndex(0);
         }}
         onKeyDown={onKeyDown}
-        placeholder="Rechercher un parfum…"
-        aria-label="Rechercher un parfum"
+        placeholder={t.searchPlaceholder}
+        aria-label={t.searchAria}
         aria-controls="catalog-options"
         className="holy-field rounded-xl border-[3px] border-holy-black bg-white px-3 py-2 text-base outline-none focus:bg-holy-yellow/25 [&::-webkit-search-cancel-button]:appearance-none"
       />
@@ -99,7 +101,7 @@ export default function CatalogPicker({ options, value, onSelect }: Props) {
                 : "bg-white text-holy-black"
             }`}
           >
-            {option === "all" ? "Toutes" : option}
+            {option === "all" ? t.allRanges : option}
           </button>
         ))}
       </div>
@@ -108,7 +110,7 @@ export default function CatalogPicker({ options, value, onSelect }: Props) {
         ref={listRef}
         id="catalog-options"
         role="listbox"
-        aria-label="Parfums du catalogue"
+        aria-label={t.optionsAria}
         className="max-h-56 overflow-y-auto rounded-xl border-[3px] border-holy-black bg-holy-cream"
       >
         {results.map((flavor, index) => {
@@ -139,14 +141,13 @@ export default function CatalogPicker({ options, value, onSelect }: Props) {
 
         {results.length === 0 ? (
           <li className="holy-display px-3 py-6 text-center text-sm text-holy-grey">
-            Aucun parfum ne correspond.
+            {t.noMatch}
           </li>
         ) : null}
       </ul>
 
       <p className="text-[11px] text-holy-grey">
-        {results.length} parfum{results.length > 1 ? "s" : ""} sur{" "}
-        {options.length} disponible{options.length > 1 ? "s" : ""}
+        {t.resultCount(results.length, options.length)}
       </p>
     </div>
   );

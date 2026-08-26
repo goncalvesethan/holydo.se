@@ -12,6 +12,14 @@ import {
   type DailyPick,
   type Flavor,
 } from "./flavors";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_KEY,
+  MESSAGES,
+  isLocale,
+  type Locale,
+  type Messages,
+} from "./i18n";
 
 /**
  * localStorage exposé via useSyncExternalStore : pas de setState dans un effet,
@@ -29,10 +37,10 @@ function emit() {
   listeners.forEach((listener) => listener());
 }
 
+const WATCHED_KEYS = [FLAVORS_KEY, PICK_KEY, LOCALE_KEY];
+
 function onStorage(event: StorageEvent) {
-  if (event.key === null || event.key === FLAVORS_KEY || event.key === PICK_KEY) {
-    emit();
-  }
+  if (event.key === null || WATCHED_KEYS.includes(event.key)) emit();
 }
 
 function subscribe(listener: () => void) {
@@ -107,6 +115,32 @@ export function useDailyPick(): [DailyPick | null, (next: DailyPick | null) => v
     emit();
   }, []);
   return [pick, setPick];
+}
+
+function getLocaleSnapshot(): Locale {
+  const stored = readRaw(LOCALE_KEY);
+  return isLocale(stored) ? stored : DEFAULT_LOCALE;
+}
+
+function getLocaleServerSnapshot(): Locale {
+  return DEFAULT_LOCALE;
+}
+
+export function useLocale(): [Locale, Messages, (next: Locale) => void] {
+  const locale = useSyncExternalStore(
+    subscribe,
+    getLocaleSnapshot,
+    getLocaleServerSnapshot,
+  );
+  const setLocale = useCallback((next: Locale) => {
+    try {
+      localStorage.setItem(LOCALE_KEY, next);
+    } catch {
+      /* storage bloqué : la langue ne survivra pas au rechargement */
+    }
+    emit();
+  }, []);
+  return [locale, MESSAGES[locale], setLocale];
 }
 
 /** false pendant le rendu serveur et l'hydratation, true ensuite. */

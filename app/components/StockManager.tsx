@@ -9,6 +9,7 @@ import {
   type CatalogFlavor,
   type Flavor,
 } from "../lib/flavors";
+import { useLocale } from "../lib/store";
 import CatalogPicker from "./CatalogPicker";
 import ServingsField from "./ServingsField";
 
@@ -25,6 +26,7 @@ type Draft = {
 };
 
 export default function StockManager({ flavors, onChange, onClose }: Props) {
+  const [, t] = useLocale();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
@@ -107,11 +109,11 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
     draft && draftEntry ? (
       <div className="holy-card bg-white p-4">
         <p className="holy-display holy-slant mb-3 text-lg">
-          {editingId ? "Modifier le parfum" : "Ajouter un parfum HOLY"}
+          {editingId ? t.editTitle : t.addTitle}
         </p>
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1 text-xs">
-            <span className="holy-display">Parfum</span>
+            <span className="holy-display">{t.flavourLabel}</span>
             {editingId ? (
               <span className="holy-display rounded-xl border-[3px] border-holy-black bg-holy-cream px-3 py-2 text-base">
                 {draftEntry.name}{" "}
@@ -127,12 +129,12 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
           </div>
 
           <div className="flex flex-col gap-1 text-xs">
-            <span className="holy-display">Doses</span>
+            <span className="holy-display">{t.servingsLabel}</span>
             <ServingsField
               value={draft.servings}
               onChange={(servings) => setDraft({ ...draft, servings })}
               onEnter={submitForm}
-              label={`de ${draftEntry.name}`}
+              label={draftEntry.name}
             />
           </div>
 
@@ -142,14 +144,14 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
               onClick={submitForm}
               className="holy-btn holy-display bg-holy-yellow px-5 py-2.5"
             >
-              {editingId ? "Enregistrer" : "Ajouter"}
+              {editingId ? t.save : t.add}
             </button>
             <button
               type="button"
               onClick={cancelForm}
               className="holy-btn holy-display bg-white px-5 py-2.5"
             >
-              Annuler
+              {t.cancel}
             </button>
           </div>
         </div>
@@ -167,16 +169,16 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
         ref={panel}
         role="dialog"
         aria-modal="true"
-        aria-label="Gérer mes parfums"
+        aria-label={t.manageAria}
         tabIndex={-1}
         className="holy-card flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-b-none bg-holy-cream outline-none sm:rounded-b-[1.25rem]"
       >
         <div className="flex items-center justify-between gap-3 border-b-[3px] border-holy-black bg-holy-yellow px-5 py-4">
-          <h2 className="holy-display holy-slant text-2xl">Mes parfums</h2>
+          <h2 className="holy-display holy-slant text-2xl">{t.modalTitle}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label={t.close}
             className="holy-btn flex h-9 w-9 shrink-0 items-center justify-center bg-white p-0"
           >
             <svg
@@ -217,7 +219,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                 >
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                Ajouter un parfum
+                {t.addFlavour}
               </button>
               {flavors.length === 0 ? (
                 <button
@@ -225,7 +227,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                   onClick={() => onChange(DEFAULT_FLAVORS)}
                   className="holy-btn holy-display bg-white px-5 py-2.5"
                 >
-                  Charger le stock de départ
+                  {t.loadStarter}
                 </button>
               ) : null}
             </div>
@@ -248,7 +250,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                 <ServingsField
                   value={flavor.servings}
                   onChange={(servings) => setServings(flavor.id, servings)}
-                  label={`de ${flavor.name}`}
+                  label={flavor.name}
                 />
 
                 <div className="flex items-center gap-2">
@@ -257,7 +259,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                     onClick={() => startEdit(flavor)}
                     className="holy-btn holy-display bg-white px-3 py-1.5 text-sm"
                   >
-                    Éditer
+                    {t.edit}
                   </button>
                   {confirmingId === flavor.id ? (
                     <button
@@ -265,7 +267,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                       onClick={() => remove(flavor.id)}
                       className="holy-btn holy-display bg-holy-black px-3 py-1.5 text-sm text-holy-yellow"
                     >
-                      Confirmer
+                      {t.confirm}
                     </button>
                   ) : (
                     <button
@@ -273,7 +275,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                       onClick={() => setConfirmingId(flavor.id)}
                       className="holy-btn holy-display bg-white px-3 py-1.5 text-sm"
                     >
-                      Suppr.
+                      {t.remove}
                     </button>
                   )}
                 </div>
@@ -283,12 +285,12 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
 
           {flavors.length === 0 ? (
             <p className="holy-display py-6 text-center text-sm text-holy-grey">
-              Aucun parfum enregistré.
+              {t.noFlavourSaved}
             </p>
           ) : null}
           {addable.length === 0 && flavors.length > 0 ? (
             <p className="holy-display pb-2 text-center text-xs text-holy-grey">
-              Tout le catalogue HOLY est déjà dans ton stock.
+              {t.catalogueComplete}
             </p>
           ) : null}
         </div>
