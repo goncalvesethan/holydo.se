@@ -177,9 +177,20 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="holy-btn holy-display bg-white px-4 py-1.5"
+            className="holy-btn flex h-9 w-9 shrink-0 items-center justify-center bg-white p-0"
           >
-            ✕
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={3.5}
+              strokeLinecap="round"
+            >
+              <path d="M5 5 19 19M19 5 5 19" />
+            </svg>
           </button>
         </div>
 
