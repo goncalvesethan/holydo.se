@@ -44,8 +44,17 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Un snapshot ne doit jamais lever : sinon le rendu client casse entièrement. */
+function readRaw(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 function getFlavorsSnapshot(): Flavor[] {
-  const raw = localStorage.getItem(FLAVORS_KEY);
+  const raw = readRaw(FLAVORS_KEY);
   if (raw !== flavorsRaw) {
     flavorsRaw = raw;
     flavorsCache = loadFlavors();
@@ -58,7 +67,7 @@ function getFlavorsServerSnapshot(): Flavor[] {
 }
 
 function getPickSnapshot(): DailyPick | null {
-  const raw = localStorage.getItem(PICK_KEY);
+  const raw = readRaw(PICK_KEY);
   if (raw !== pickRaw) {
     pickRaw = raw;
     pickCache = loadPick();

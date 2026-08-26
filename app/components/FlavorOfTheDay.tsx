@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ACCENTS,
+  DEFAULT_FLAVORS,
   drawFlavor,
   inStock,
   todayKey,
@@ -25,8 +26,13 @@ export default function FlavorOfTheDay() {
   useEffect(() => {
     const running = timers.current;
     return () => {
-      running.forEach(window.clearTimeout);
-      running.forEach(window.clearInterval);
+      // Les méthodes de `window` doivent garder leur receveur : les passer en
+      // référence à forEach lève « Illegal invocation ».
+      running.forEach((id) => {
+        window.clearTimeout(id);
+        window.clearInterval(id);
+      });
+      running.length = 0;
     };
   }, []);
 
@@ -150,7 +156,7 @@ export default function FlavorOfTheDay() {
           <button
             type="button"
             onClick={roll}
-            disabled={!hydrated || isRolling || available.length === 0}
+            disabled={isRolling || available.length === 0}
             className="holy-btn holy-display bg-holy-yellow px-9 py-4 text-xl sm:text-2xl"
           >
             {picked && !isRolling ? "Retirer au sort" : "Tirer au sort"}
@@ -168,10 +174,19 @@ export default function FlavorOfTheDay() {
         </div>
 
         {hydrated && available.length === 0 ? (
-          <p className="holy-display max-w-sm text-center text-sm text-holy-grey">
-            Stock vide. Ajoute des doses depuis « Mes stocks » pour relancer le
-            tirage.
-          </p>
+          <div className="flex flex-col items-center gap-3">
+            <p className="holy-display max-w-sm text-center text-sm text-holy-grey">
+              Stock vide. Ajoute des doses depuis « Mes stocks », ou recharge le
+              stock de départ.
+            </p>
+            <button
+              type="button"
+              onClick={() => updateFlavors(DEFAULT_FLAVORS)}
+              className="holy-btn holy-display bg-white px-5 py-2.5 text-sm"
+            >
+              Recharger le stock de départ
+            </button>
+          </div>
         ) : null}
 
         <div className="w-full">
