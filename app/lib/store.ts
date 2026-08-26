@@ -1,0 +1,110 @@
+"use client";
+
+import { useCallback, useSyncExternalStore } from "react";
+import {
+  DEFAULT_FLAVORS,
+  FLAVORS_KEY,
+  PICK_KEY,
+  loadFlavors,
+  loadPick,
+  saveFlavors,
+  savePick,
+  type DailyPick,
+  type Flavor,
+} from "./flavors";
+
+/**
+ * localStorage exposé via useSyncExternalStore : pas de setState dans un effet,
+ * et le snapshot serveur sert de valeur de rendu pendant l'hydratation.
+ */
+
+const listeners = new Set<() => void>();
+
+let flavorsCache: Flavor[] = DEFAULT_FLAVORS;
+let flavorsRaw: string | null = null;
+let pickCache: DailyPick | null = null;
+let pickRaw: string | null = null;
+
+function emit() {
+  listeners.forEach((listener) => listener());
+}
+
+function onStorage(event: StorageEvent) {
+  if (event.key === null || event.key === FLAVORS_KEY || event.key === PICK_KEY) {
+    emit();
+  }
+}
+
+function subscribe(listener: () => void) {
+  if (listeners.size === 0) window.addEventListener("storage", onStorage);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getFlavorsSnapshot(): Flavor[] {
+  const raw = localStorage.getItem(FLAVORS_KEY);
+  if (raw !== flavorsRaw) {
+    flavorsRaw = raw;
+    flavorsCache = loadFlavors();
+  }
+  return flavorsCache;
+}
+
+function getFlavorsServerSnapshot(): Flavor[] {
+  return DEFAULT_FLAVORS;
+}
+
+function getPickSnapshot(): DailyPick | null {
+  const raw = localStorage.getItem(PICK_KEY);
+  if (raw !== pickRaw) {
+    pickRaw = raw;
+    pickCache = loadPick();
+  }
+  return pickCache;
+}
+
+function getPickServerSnapshot(): DailyPick | null {
+  return null;
+}
+
+export function useFlavors(): [Flavor[], (next: Flavor[]) => void] {
+  const flavors = useSyncExternalStore(
+    subscribe,
+    getFlavorsSnapshot,
+    getFlavorsServerSnapshot,
+  );
+  const setFlavors = useCallback((next: Flavor[]) => {
+    saveFlavors(next);
+    flavorsRaw = JSON.stringify(next);
+    flavorsCache = next;
+    emit();
+  }, []);
+  return [flavors, setFlavors];
+}
+
+export function useDailyPick(): [DailyPick | null, (next: DailyPick | null) => void] {
+  const pick = useSyncExternalStore(
+    subscribe,
+    getPickSnapshot,
+    getPickServerSnapshot,
+  );
+  const setPick = useCallback((next: DailyPick | null) => {
+    savePick(next);
+    pickRaw = next ? JSON.stringify(next) : null;
+    pickCache = next;
+    emit();
+  }, []);
+  return [pick, setPick];
+}
+
+/** false pendant le rendu serveur et l'hydratation, true ensuite. */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+}
