@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* HOLY brand palette (source: de.holy.com) */
+  --holy-yellow: #ffd007;
+  --holy-yellow-bright: #ffea23;
+  --holy-black: #0e1311;
+  --holy-cream: #f8f4ed;
+  --holy-sand: #f3e0ce;
+  --holy-pink: #fbabd4;
+  --holy-purple: #c0ade7;
+  --holy-blue: #65bde6;
+  --holy-green: #c4dc97;
+  --holy-green-deep: #226500;
+  --holy-grey: #726f6a;
+
+  --background: var(--holy-cream);
+  --foreground: var(--holy-black);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-holy-yellow: var(--holy-yellow);
+  --color-holy-yellow-bright: var(--holy-yellow-bright);
+  --color-holy-black: var(--holy-black);
+  --color-holy-cream: var(--holy-cream);
+  --color-holy-sand: var(--holy-sand);
+  --color-holy-pink: var(--holy-pink);
+  --color-holy-purple: var(--holy-purple);
+  --color-holy-blue: var(--holy-blue);
+  --color-holy-green: var(--holy-green);
+  --color-holy-grey: var(--holy-grey);
+  --font-display: var(--font-anton);
+  --font-sans: var(--font-epilogue);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-epilogue), Arial, Helvetica, sans-serif;
+}
+
+/* Champs de saisie. `font: inherit` (preflight Tailwind) ne suffit pas : WebKit
+   impose sa police système sur input[type=search] tant que `appearance` n'est
+   pas neutralisé. On repose donc la famille explicitement. */
+.holy-field {
+  font-family: var(--font-anton), Impact, sans-serif;
+  letter-spacing: 0.02em;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.holy-field::placeholder {
+  font-family: var(--font-anton), Impact, sans-serif;
+  color: var(--holy-grey);
+  opacity: 1;
+}
+
+/* HOLY wordmark is a heavy italic condensed face: fake the slant on Anton. */
+.holy-display {
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.holy-slant {
+  transform: skewX(-8deg);
+}
+
+/* Thick outline + hard offset shadow, matching HOLY's packaging graphics. */
+.holy-card {
+  border: 3px solid var(--holy-black);
+  border-radius: 1.25rem;
+  box-shadow: 6px 6px 0 var(--holy-black);
+}
+
+.holy-btn {
+  border: 3px solid var(--holy-black);
+  border-radius: 999px;
+  box-shadow: 5px 5px 0 var(--holy-black);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.holy-btn:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 var(--holy-black);
+}
+
+.holy-btn:active:not(:disabled) {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--holy-black);
+}
+
+.holy-btn:disabled {
+  opacity: 0.45;
+  box-shadow: 3px 3px 0 var(--holy-black);
+}
+
+@keyframes holy-pop {
+  0% { transform: scale(0.85) rotate(-2deg); opacity: 0; }
+  60% { transform: scale(1.04) rotate(1deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.holy-pop {
+  animation: holy-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+@keyframes holy-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.holy-marquee {
+  animation: holy-marquee 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holy-pop, .holy-marquee { animation: none; }
 }
