@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ACCENTS,
   ACCENT_KEYS,
+  CATALOG_BY_ID,
   DEFAULT_FLAVORS,
-  makeId,
+  missingFromStock,
   RANGES,
   type Accent,
+  type CatalogFlavor,
   type Flavor,
-  type Range,
 } from "../lib/flavors";
 
 type Props = {
@@ -19,25 +20,19 @@ type Props = {
 };
 
 type Draft = {
-  name: string;
-  range: Range;
+  /** Identifiant catalogue : garantit qu'on ne stocke que des parfums existants. */
+  id: string;
   accent: Accent;
   servings: number;
 };
 
-const EMPTY_DRAFT: Draft = {
-  name: "",
-  range: "Energy",
-  accent: "yellow",
-  servings: 1,
-};
-
 export default function StockManager({ flavors, onChange, onClose }: Props) {
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
-  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const panel = useRef<HTMLDivElement>(null);
+
+  const addable = useMemo(() => missingFromStock(flavors), [flavors]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -54,47 +49,37 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
   }, [onClose]);
 
   const startEdit = (flavor: Flavor) => {
-    setAdding(false);
     setConfirmingId(null);
     setEditingId(flavor.id);
-    setDraft({
-      name: flavor.name,
-      range: flavor.range,
-      accent: flavor.accent,
-      servings: flavor.servings,
-    });
+    setDraft({ id: flavor.id, accent: flavor.accent, servings: flavor.servings });
   };
 
   const startAdd = () => {
+    const first = addable[0];
+    if (!first) return;
     setEditingId(null);
     setConfirmingId(null);
-    setDraft(EMPTY_DRAFT);
-    setAdding(true);
+    setDraft({ id: first.id, accent: first.accent, servings: 1 });
   };
 
   const cancelForm = () => {
-    setAdding(false);
     setEditingId(null);
-    setDraft(EMPTY_DRAFT);
+    setDraft(null);
   };
 
   const submitForm = () => {
-    const name = draft.name.trim();
-    if (!name) return;
+    if (!draft) return;
+    const entry = CATALOG_BY_ID.get(draft.id);
+    if (!entry) return;
     const servings = Math.max(0, Math.round(draft.servings) || 0);
     if (editingId) {
       onChange(
         flavors.map((f) =>
-          f.id === editingId
-            ? { ...f, name, range: draft.range, accent: draft.accent, servings }
-            : f,
+          f.id === editingId ? { ...f, accent: draft.accent, servings } : f,
         ),
       );
-    } else {
-      onChange([
-        ...flavors,
-        { id: makeId(name), name, range: draft.range, accent: draft.accent, servings },
-      ]);
+    } else if (!flavors.some((f) => f.id === entry.id)) {
+      onChange([...flavors, { ...entry, accent: draft.accent, servings }]);
     }
     cancelForm();
   };
@@ -113,42 +98,52 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
     if (editingId === id) cancelForm();
   };
 
-  const form = (
-    <div className="holy-card bg-white p-4">
-      <p className="holy-display holy-slant mb-3 text-lg">
-        {editingId ? "Modifier le parfum" : "Nouveau parfum"}
-      </p>
-      <div className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1 text-xs">
-          <span className="holy-display">Nom</span>
-          <input
-            autoFocus
-            value={draft.name}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") submitForm();
-            }}
-            placeholder="Raspberry Raptor"
-            className="rounded-xl border-[3px] border-holy-black px-3 py-2 text-base outline-none focus:bg-holy-yellow/30"
-          />
-        </label>
+  const selectFromCatalog = (id: string) => {
+    const entry = CATALOG_BY_ID.get(id);
+    if (!entry || !draft) return;
+    setDraft({ ...draft, id: entry.id, accent: entry.accent });
+  };
 
-        <div className="flex flex-wrap gap-3">
-          <label className="flex flex-1 flex-col gap-1 text-xs">
-            <span className="holy-display">Gamme</span>
-            <select
-              value={draft.range}
-              onChange={(e) =>
-                setDraft({ ...draft, range: e.target.value as Range })
-              }
-              className="rounded-xl border-[3px] border-holy-black bg-white px-3 py-2 text-base outline-none"
-            >
-              {RANGES.map((range) => (
-                <option key={range} value={range}>
-                  {range}
-                </option>
-              ))}
-            </select>
+  const draftEntry: CatalogFlavor | null = draft
+    ? (CATALOG_BY_ID.get(draft.id) ?? null)
+    : null;
+
+  const form =
+    draft && draftEntry ? (
+      <div className="holy-card bg-white p-4">
+        <p className="holy-display holy-slant mb-3 text-lg">
+          {editingId ? "Modifier le parfum" : "Ajouter un parfum HOLY"}
+        </p>
+        <div className="flex flex-col gap-3">
+          <label className="flex flex-col gap-1 text-xs">
+            <span className="holy-display">Parfum</span>
+            {editingId ? (
+              <span className="holy-display rounded-xl border-[3px] border-holy-black bg-holy-cream px-3 py-2 text-base">
+                {draftEntry.name}{" "}
+                <span className="opacity-60">· {draftEntry.range}</span>
+              </span>
+            ) : (
+              <select
+                autoFocus
+                value={draft.id}
+                onChange={(e) => selectFromCatalog(e.target.value)}
+                className="rounded-xl border-[3px] border-holy-black bg-white px-3 py-2 text-base outline-none"
+              >
+                {RANGES.map((range) => {
+                  const options = addable.filter((f) => f.range === range);
+                  if (options.length === 0) return null;
+                  return (
+                    <optgroup key={range} label={range}>
+                      {options.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
+              </select>
+            )}
           </label>
 
           <label className="flex w-28 flex-col gap-1 text-xs">
@@ -160,50 +155,51 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
               onChange={(e) =>
                 setDraft({ ...draft, servings: Number(e.target.value) })
               }
+              onKeyDown={(e) => {
+                if (e.key === "Enter") submitForm();
+              }}
               className="rounded-xl border-[3px] border-holy-black px-3 py-2 text-base outline-none"
             />
           </label>
-        </div>
 
-        <div className="flex flex-col gap-1 text-xs">
-          <span className="holy-display">Couleur</span>
-          <div className="flex flex-wrap gap-2">
-            {ACCENT_KEYS.map((accent) => (
-              <button
-                key={accent}
-                type="button"
-                aria-label={accent}
-                aria-pressed={draft.accent === accent}
-                onClick={() => setDraft({ ...draft, accent })}
-                style={{ background: ACCENTS[accent] }}
-                className={`h-9 w-9 rounded-full border-[3px] border-holy-black ${
-                  draft.accent === accent ? "ring-4 ring-holy-black/30" : ""
-                }`}
-              />
-            ))}
+          <div className="flex flex-col gap-1 text-xs">
+            <span className="holy-display">Couleur</span>
+            <div className="flex flex-wrap gap-2">
+              {ACCENT_KEYS.map((accent) => (
+                <button
+                  key={accent}
+                  type="button"
+                  aria-label={accent}
+                  aria-pressed={draft.accent === accent}
+                  onClick={() => setDraft({ ...draft, accent })}
+                  style={{ background: ACCENTS[accent] }}
+                  className={`h-9 w-9 rounded-full border-[3px] border-holy-black ${
+                    draft.accent === accent ? "ring-4 ring-holy-black/30" : ""
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-1 flex gap-3">
+            <button
+              type="button"
+              onClick={submitForm}
+              className="holy-btn holy-display bg-holy-yellow px-5 py-2.5"
+            >
+              {editingId ? "Enregistrer" : "Ajouter"}
+            </button>
+            <button
+              type="button"
+              onClick={cancelForm}
+              className="holy-btn holy-display bg-white px-5 py-2.5"
+            >
+              Annuler
+            </button>
           </div>
         </div>
-
-        <div className="mt-1 flex gap-3">
-          <button
-            type="button"
-            onClick={submitForm}
-            disabled={!draft.name.trim()}
-            className="holy-btn holy-display bg-holy-yellow px-5 py-2.5"
-          >
-            {editingId ? "Enregistrer" : "Ajouter"}
-          </button>
-          <button
-            type="button"
-            onClick={cancelForm}
-            className="holy-btn holy-display bg-white px-5 py-2.5"
-          >
-            Annuler
-          </button>
-        </div>
       </div>
-    </div>
-  );
+    ) : null;
 
   return (
     <div
@@ -233,13 +229,14 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
         </div>
 
         <div className="flex flex-col gap-4 overflow-y-auto px-5 py-5">
-          {adding || editingId ? form : null}
+          {form}
 
-          {!adding && !editingId ? (
+          {!form ? (
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={startAdd}
+                disabled={addable.length === 0}
                 className="holy-btn holy-display bg-holy-yellow px-5 py-2.5"
               >
                 + Ajouter un parfum
@@ -250,7 +247,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                   onClick={() => onChange(DEFAULT_FLAVORS)}
                   className="holy-btn holy-display bg-white px-5 py-2.5"
                 >
-                  Charger le catalogue HOLY
+                  Charger le stock de départ
                 </button>
               ) : null}
             </div>
@@ -326,6 +323,11 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
           {flavors.length === 0 ? (
             <p className="holy-display py-6 text-center text-sm text-holy-grey">
               Aucun parfum enregistré.
+            </p>
+          ) : null}
+          {addable.length === 0 && flavors.length > 0 ? (
+            <p className="holy-display pb-2 text-center text-xs text-holy-grey">
+              Tout le catalogue HOLY est déjà dans ton stock.
             </p>
           ) : null}
         </div>
