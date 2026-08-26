@@ -102,8 +102,9 @@ cp .env.example .env      # renseigner CLOUDFLARE_TUNNEL_TOKEN
 ```
 
 Le jeton se crée dans **Cloudflare Zero Trust → Networks → Tunnels**. Dans l'onglet *Public
-Hostname* du tunnel, router `holydose.goncalvesethan.fr` vers le service `http://web:3000` —
-`web` étant le nom du service Compose, résolu sur le réseau Docker partagé.
+Hostname* du tunnel, router `holydose.goncalvesethan.fr` vers `http://holydose:3000` — `holydose` étant le nom du
+service Compose, résolu par le DNS interne de Docker sur le réseau partagé, et `3000` le port
+d'écoute du serveur Next *dans* le conteneur (aucun port n'est publié sur l'hôte).
 
 ### Mises à jour
 

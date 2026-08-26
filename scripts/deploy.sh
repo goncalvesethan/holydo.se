@@ -27,7 +27,7 @@ git pull --ff-only origin "$BRANCH"
 echo "HEAD → $(git log --oneline -1)"
 
 log "Construction de l'image (npm ci + next build dans Docker)"
-docker compose build --pull web
+docker compose build --pull holydose
 
 log "Redémarrage des services"
 docker compose up -d --remove-orphans --wait
