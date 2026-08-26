@@ -7,7 +7,7 @@ export const SITE_URL =
 
 export const SITE_NAME = "HolyDose";
 
-export const SITE_TITLE = "HolyDose — Flavour of the day";
+export const SITE_TITLE = "HolyDose - Flavour of the day";
 
 export const SITE_DESCRIPTION =
   "Draw your HOLY flavour of the day from the servings you actually have in stock. " +

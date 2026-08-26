@@ -5,7 +5,7 @@ import { SITE_DESCRIPTION, SITE_NAME } from "./site";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-export const OG_ALT = `${SITE_NAME} — draw your HOLY flavour of the day`;
+export const OG_ALT = `${SITE_NAME} - draw your HOLY flavour of the day`;
 
 export const OG_CONTENT_TYPE = "image/png";
 
