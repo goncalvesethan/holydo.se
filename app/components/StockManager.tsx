@@ -10,6 +10,7 @@ import {
   type Flavor,
 } from "../lib/flavors";
 import CatalogPicker from "./CatalogPicker";
+import ServingsField from "./ServingsField";
 
 type Props = {
   flavors: Flavor[];
@@ -80,11 +81,9 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
     cancelForm();
   };
 
-  const bump = (id: string, delta: number) => {
+  const setServings = (id: string, servings: number) => {
     onChange(
-      flavors.map((f) =>
-        f.id === id ? { ...f, servings: Math.max(0, f.servings + delta) } : f,
-      ),
+      flavors.map((f) => (f.id === id ? { ...f, servings: Math.max(0, servings) } : f)),
     );
   };
 
@@ -127,21 +126,15 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
             )}
           </div>
 
-          <label className="flex w-28 flex-col gap-1 text-xs">
+          <div className="flex flex-col gap-1 text-xs">
             <span className="holy-display">Doses</span>
-            <input
-              type="number"
-              min={0}
+            <ServingsField
               value={draft.servings}
-              onChange={(e) =>
-                setDraft({ ...draft, servings: Number(e.target.value) })
-              }
-              onKeyDown={(e) => {
-                if (e.key === "Enter") submitForm();
-              }}
-              className="rounded-xl border-[3px] border-holy-black px-3 py-2 text-base outline-none"
+              onChange={(servings) => setDraft({ ...draft, servings })}
+              onEnter={submitForm}
+              label={`de ${draftEntry.name}`}
             />
-          </label>
+          </div>
 
           <div className="mt-1 flex gap-3">
             <button
@@ -229,28 +222,11 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                   <p className="text-xs opacity-70">{flavor.range}</p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label={`Retirer une dose de ${flavor.name}`}
-                    onClick={() => bump(flavor.id, -1)}
-                    disabled={flavor.servings === 0}
-                    className="holy-btn holy-display h-9 w-9 bg-white"
-                  >
-                    −
-                  </button>
-                  <span className="holy-display w-10 text-center text-lg">
-                    {flavor.servings}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Ajouter une dose de ${flavor.name}`}
-                    onClick={() => bump(flavor.id, 1)}
-                    className="holy-btn holy-display h-9 w-9 bg-white"
-                  >
-                    +
-                  </button>
-                </div>
+                <ServingsField
+                  value={flavor.servings}
+                  onChange={(servings) => setServings(flavor.id, servings)}
+                  label={`de ${flavor.name}`}
+                />
 
                 <div className="flex items-center gap-2">
                   <button
