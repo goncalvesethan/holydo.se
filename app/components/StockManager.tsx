@@ -7,11 +7,11 @@ import {
   CATALOG_BY_ID,
   DEFAULT_FLAVORS,
   missingFromStock,
-  RANGES,
   type Accent,
   type CatalogFlavor,
   type Flavor,
 } from "../lib/flavors";
+import CatalogPicker from "./CatalogPicker";
 
 type Props = {
   flavors: Flavor[];
@@ -115,7 +115,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
           {editingId ? "Modifier le parfum" : "Ajouter un parfum HOLY"}
         </p>
         <div className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-xs">
+          <div className="flex flex-col gap-1 text-xs">
             <span className="holy-display">Parfum</span>
             {editingId ? (
               <span className="holy-display rounded-xl border-[3px] border-holy-black bg-holy-cream px-3 py-2 text-base">
@@ -123,28 +123,13 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
                 <span className="opacity-60">· {draftEntry.range}</span>
               </span>
             ) : (
-              <select
-                autoFocus
+              <CatalogPicker
+                options={addable}
                 value={draft.id}
-                onChange={(e) => selectFromCatalog(e.target.value)}
-                className="rounded-xl border-[3px] border-holy-black bg-white px-3 py-2 text-base outline-none"
-              >
-                {RANGES.map((range) => {
-                  const options = addable.filter((f) => f.range === range);
-                  if (options.length === 0) return null;
-                  return (
-                    <optgroup key={range} label={range}>
-                      {options.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  );
-                })}
-              </select>
+                onSelect={selectFromCatalog}
+              />
             )}
-          </label>
+          </div>
 
           <label className="flex w-28 flex-col gap-1 text-xs">
             <span className="holy-display">Doses</span>
