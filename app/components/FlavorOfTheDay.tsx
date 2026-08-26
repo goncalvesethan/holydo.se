@@ -84,6 +84,8 @@ export default function FlavorOfTheDay() {
 
   const heroAccent = picked ? ACCENTS[picked.accent] : "var(--holy-yellow)";
   const isRolling = rollingName !== null;
+  // Rien à tirer : l'alerte remplace l'invite et le bouton de tirage.
+  const stockEmpty = hydrated && available.length === 0;
 
   return (
     <main className="flex flex-1 flex-col">
@@ -131,52 +133,58 @@ export default function FlavorOfTheDay() {
       </div>
 
       <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center gap-8 px-5 py-10 sm:px-8">
-        <div
-          className="holy-card w-full px-6 py-10 text-center sm:px-10 sm:py-14"
-          style={{ background: heroAccent }}
-        >
-          <p className="holy-display text-xs tracking-[0.3em] opacity-70 sm:text-sm">
-            {isRolling ? t.drawing : picked ? t.pickOfTheDay : t.noDrawYet}
-          </p>
-
-          <p
-            key={picked?.id ?? rollingName ?? "idle"}
-            className={`holy-display holy-slant mt-4 text-4xl leading-[0.95] break-words sm:text-6xl ${
-              !isRolling && picked ? "holy-pop" : ""
-            }`}
+        {!stockEmpty || picked ? (
+          <div
+            className="holy-card w-full px-6 py-10 text-center sm:px-10 sm:py-14"
+            style={{ background: heroAccent }}
           >
-            {rollingName ?? picked?.name ?? t.idlePrompt}
-          </p>
-
-          {picked && !isRolling ? (
-            <p className="holy-display mt-4 inline-block rounded-full border-[3px] border-holy-black bg-white px-4 py-1 text-xs sm:text-sm">
-              {picked.range} · {t.servingsLeft(picked.servings)}
+            <p className="holy-display text-xs tracking-[0.3em] opacity-70 sm:text-sm">
+              {isRolling ? t.drawing : picked ? t.pickOfTheDay : t.noDrawYet}
             </p>
-          ) : null}
-        </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <button
-            type="button"
-            onClick={roll}
-            disabled={isRolling || available.length === 0}
-            className="holy-btn holy-display bg-holy-yellow px-9 py-4 text-xl sm:text-2xl"
-          >
-            {picked && !isRolling ? t.drawAgain : t.draw}
-          </button>
-          {picked && !isRolling ? (
-            <button
-              type="button"
-              onClick={drink}
-              disabled={picked.servings === 0}
-              className="holy-btn holy-display bg-white px-6 py-4 text-base sm:text-lg"
+            <p
+              key={picked?.id ?? rollingName ?? "idle"}
+              className={`holy-display holy-slant mt-4 text-4xl leading-[0.95] break-words sm:text-6xl ${
+                !isRolling && picked ? "holy-pop" : ""
+              }`}
             >
-              {t.drank}
-            </button>
-          ) : null}
-        </div>
+              {rollingName ?? picked?.name ?? t.idlePrompt}
+            </p>
 
-        {hydrated && available.length === 0 ? (
+            {picked && !isRolling ? (
+              <p className="holy-display mt-4 inline-block rounded-full border-[3px] border-holy-black bg-white px-4 py-1 text-xs sm:text-sm">
+                {picked.range} · {t.servingsLeft(picked.servings)}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {!stockEmpty || (picked && !isRolling) ? (
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            {!stockEmpty ? (
+              <button
+                type="button"
+                onClick={roll}
+                disabled={isRolling}
+                className="holy-btn holy-display bg-holy-yellow px-9 py-4 text-xl sm:text-2xl"
+              >
+                {picked && !isRolling ? t.drawAgain : t.draw}
+              </button>
+            ) : null}
+            {picked && !isRolling ? (
+              <button
+                type="button"
+                onClick={drink}
+                disabled={picked.servings === 0}
+                className="holy-btn holy-display bg-white px-6 py-4 text-base sm:text-lg"
+              >
+                {t.drank}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {stockEmpty ? (
           <div
             role="status"
             className="holy-alert flex w-full max-w-md flex-col items-center gap-3 px-6 py-6 text-center"
