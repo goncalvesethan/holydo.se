@@ -86,6 +86,46 @@ Les fontes du site (ObviouslyNarrow pour les titres, PP Agrandir pour le texte) 
 licence commerciale : le projet utilise **Anton** et **Epilogue**, self-hostées par `next/font`,
 comme équivalents libres.
 
+## Déploiement
+
+Le site tourne en conteneur derrière un tunnel Cloudflare, sur
+[holydose.goncalvesethan.fr](https://holydose.goncalvesethan.fr). Aucun port n'est publié sur
+l'hôte : le seul chemin d'entrée est le tunnel, qui sort en connexion sortante vers Cloudflare.
+
+### Première installation sur le serveur
+
+```bash
+git clone git@github.com:goncalvesethan/holydo.se.git holydose
+cd holydose
+cp .env.example .env      # renseigner CLOUDFLARE_TUNNEL_TOKEN
+./scripts/deploy.sh
+```
+
+Le jeton se crée dans **Cloudflare Zero Trust → Networks → Tunnels**. Dans l'onglet *Public
+Hostname* du tunnel, router `holydose.goncalvesethan.fr` vers `http://holydose:3000` — `holydose` étant le nom du
+service Compose, résolu par le DNS interne de Docker sur le réseau partagé, et `3000` le port
+d'écoute du serveur Next *dans* le conteneur (aucun port n'est publié sur l'hôte).
+
+### Mises à jour
+
+```bash
+./scripts/deploy.sh          # branche master
+./scripts/deploy.sh develop  # ou une autre branche
+```
+
+Le script récupère la branche, reconstruit l'image (`npm ci` + `next build` se font dans le
+conteneur, rien n'est installé sur l'hôte), redémarre les services en attendant qu'ils soient
+sains, puis élague les images orphelines. Il s'arrête net si `.env` manque, si le jeton est vide
+ou si l'arbre de travail est sale — un déploiement ne doit pas écraser du travail non commité.
+
+### Image
+
+Build multi-étapes basé sur `node:22-alpine`, sortie `output: "standalone"` de Next : l'image
+finale ne contient ni sources, ni `node_modules` complet, ni npm — seulement le serveur généré,
+`public` et `.next/static`. Elle tourne sous un utilisateur non root et expose un `HEALTHCHECK`
+dont dépend le démarrage du tunnel.
+
+
 ## Limites
 
 - Le stock est local à un navigateur : pas de synchronisation entre appareils.

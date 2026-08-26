@@ -1,0 +1,31 @@
+# Nom de projet fixé : sinon Compose le déduit du dossier, qui varie selon la machine.
+name: holydose
+
+services:
+  holydose:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: holydose:latest
+    container_name: holydose
+    restart: unless-stopped
+    # Aucun port publié sur l'hôte : le site n'est joignable que par le tunnel.
+    expose:
+      - "3000"
+    networks:
+      - holydose
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: holydose-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      holydose:
+        condition: service_healthy
+    networks:
+      - holydose
+
+networks:
+  holydose:
+    driver: bridge
