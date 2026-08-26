@@ -14,8 +14,9 @@ const epilogue = Epilogue({
 });
 
 export const metadata: Metadata = {
-  title: "HOLY — Flavour of the day",
+  title: "HolyDose — Flavour of the day",
   description: "Draw your HOLY flavour of the day from your own stock.",
+  applicationName: "HolyDose",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
