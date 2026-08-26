@@ -205,8 +205,9 @@ export default function FlavorOfTheDay() {
                 </span>
                 <span className="flex items-center justify-between text-xs">
                   <span className="opacity-70">{flavor.range}</span>
-                  <span className="holy-display rounded-full border-2 border-holy-black bg-white px-2 py-0.5">
-                    ×{flavor.servings}
+                  <span className="holy-display flex items-center gap-0.5 rounded-full border-2 border-holy-black bg-white px-2 py-0.5">
+                    <span className="text-base leading-none">×</span>
+                    {flavor.servings}
                   </span>
                 </span>
               </li>
