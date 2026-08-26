@@ -186,8 +186,10 @@ export function loadFlavors(): Flavor[] {
     if (!raw) return DEFAULT_FLAVORS;
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return DEFAULT_FLAVORS;
+    // Nom, gamme et couleur viennent toujours du catalogue : seul le nombre de
+    // doses est propre à l'utilisateur.
     return parsed.filter(isFlavor).map((f) => ({
-      ...f,
+      ...(CATALOG_BY_ID.get(f.id) as CatalogFlavor),
       servings: Math.max(0, Math.round(f.servings)),
     }));
   } catch {

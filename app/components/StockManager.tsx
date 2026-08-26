@@ -3,11 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ACCENTS,
-  ACCENT_KEYS,
   CATALOG_BY_ID,
   DEFAULT_FLAVORS,
   missingFromStock,
-  type Accent,
   type CatalogFlavor,
   type Flavor,
 } from "../lib/flavors";
@@ -22,7 +20,6 @@ type Props = {
 type Draft = {
   /** Identifiant catalogue : garantit qu'on ne stocke que des parfums existants. */
   id: string;
-  accent: Accent;
   servings: number;
 };
 
@@ -51,7 +48,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
   const startEdit = (flavor: Flavor) => {
     setConfirmingId(null);
     setEditingId(flavor.id);
-    setDraft({ id: flavor.id, accent: flavor.accent, servings: flavor.servings });
+    setDraft({ id: flavor.id, servings: flavor.servings });
   };
 
   const startAdd = () => {
@@ -59,7 +56,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
     if (!first) return;
     setEditingId(null);
     setConfirmingId(null);
-    setDraft({ id: first.id, accent: first.accent, servings: 1 });
+    setDraft({ id: first.id, servings: 1 });
   };
 
   const cancelForm = () => {
@@ -73,13 +70,12 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
     if (!entry) return;
     const servings = Math.max(0, Math.round(draft.servings) || 0);
     if (editingId) {
+      // La couleur de tuile vient du catalogue, elle n'est pas modifiable.
       onChange(
-        flavors.map((f) =>
-          f.id === editingId ? { ...f, accent: draft.accent, servings } : f,
-        ),
+        flavors.map((f) => (f.id === editingId ? { ...entry, servings } : f)),
       );
     } else if (!flavors.some((f) => f.id === entry.id)) {
-      onChange([...flavors, { ...entry, accent: draft.accent, servings }]);
+      onChange([...flavors, { ...entry, servings }]);
     }
     cancelForm();
   };
@@ -101,7 +97,7 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
   const selectFromCatalog = (id: string) => {
     const entry = CATALOG_BY_ID.get(id);
     if (!entry || !draft) return;
-    setDraft({ ...draft, id: entry.id, accent: entry.accent });
+    setDraft({ ...draft, id: entry.id });
   };
 
   const draftEntry: CatalogFlavor | null = draft
@@ -146,25 +142,6 @@ export default function StockManager({ flavors, onChange, onClose }: Props) {
               className="rounded-xl border-[3px] border-holy-black px-3 py-2 text-base outline-none"
             />
           </label>
-
-          <div className="flex flex-col gap-1 text-xs">
-            <span className="holy-display">Couleur</span>
-            <div className="flex flex-wrap gap-2">
-              {ACCENT_KEYS.map((accent) => (
-                <button
-                  key={accent}
-                  type="button"
-                  aria-label={accent}
-                  aria-pressed={draft.accent === accent}
-                  onClick={() => setDraft({ ...draft, accent })}
-                  style={{ background: ACCENTS[accent] }}
-                  className={`h-9 w-9 rounded-full border-[3px] border-holy-black ${
-                    draft.accent === accent ? "ring-4 ring-holy-black/30" : ""
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
 
           <div className="mt-1 flex gap-3">
             <button
